@@ -58,7 +58,8 @@ async function chargerFetchJson(url) {
 }
 
 async function chargerPublicData(path) {
-    return chargerFetchJson(`/chargers/${path}`);
+    const origin = CATALOG_API_ORIGIN || window.location.origin;
+    return chargerFetchJson(new URL(`/chargers/${path}`, origin));
 }
 
 function chargerCachePreferences(settings) {

@@ -1,3 +1,5 @@
+const CATALOG_API_ORIGIN = "";
+
 const messages = {
     loading: "Betöltés…",
     source_cache: "gyorsítótárból",
