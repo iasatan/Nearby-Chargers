@@ -16,6 +16,22 @@ let chargerMapMarkers = null;
 let chargerMapPositions = [];
 let chargerStorage = null;
 try { chargerStorage = localStorage; } catch {}
+const CHARGER_RADIUS_KEY = "nearby-chargers-radius-km";
+
+function restoreChargerRadius() {
+    try {
+        const stored = Number(chargerStorage?.getItem(CHARGER_RADIUS_KEY));
+        if (Number.isFinite(stored) && stored >= 1 && stored <= 300) chargerElements["charger-radius"].value = String(stored);
+    } catch {}
+}
+
+function saveChargerRadius() {
+    const input = chargerElements["charger-radius"];
+    if (!input.checkValidity()) return;
+    try { chargerStorage?.setItem(CHARGER_RADIUS_KEY, input.value); } catch {}
+}
+restoreChargerRadius();
+chargerElements["charger-radius"].addEventListener("input", saveChargerRadius);
 
 const chargerTypeOptions = ["CCS Type 2", "Type 2", "CHAdeMO", "Unknown"];
 const chargerCountyOptions = ["Baranya", "Borsod-Abaúj-Zemplén", "Budapest", "Bács-Kiskun", "Békés",
