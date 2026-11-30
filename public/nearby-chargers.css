@@ -89,8 +89,24 @@ body { font-family: "DM Sans", sans-serif; background: #f2f5f2; }
     .charger-filters .checkbox { grid-column: 1 / -1; }
 }
 .charger-change-link { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
-#charger-detail-body dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin: 0 0 1rem; }
-#charger-detail-body dt { font-weight: 600; }
-#charger-detail-body dd { margin: 0; overflow-wrap: anywhere; }
-
+.charger-detail-dialog { width: min(34rem, calc(100% - 1.5rem)); max-height: min(90vh, 46rem); padding: 0; border: 0; border-radius: 12px; box-shadow: 0 20px 50px #0005; overflow: hidden; }
+.charger-detail-dialog[open] { display: flex; flex-direction: column; }
+.charger-detail-dialog::backdrop { background: rgba(10, 30, 25, .55); }
+.charger-detail-dialog header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; background: var(--emerald, #167547); color: #fff; }
+.charger-detail-dialog h2 { margin: 0; font-size: 1.2rem; overflow-wrap: anywhere; }
+.charger-detail-close { flex: none; width: 2.25rem; height: 2.25rem; border: 0; border-radius: 50%; background: #ffffff26; color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.charger-detail-close:hover, .charger-detail-close:focus-visible { background: #ffffff55; }
+#charger-detail-body { padding: 1.25rem; overflow-y: auto; overflow-wrap: anywhere; }
+#charger-detail-body h3 { margin: 1.25rem 0 .5rem; font-size: 1rem; }
+.charger-badges { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.charger-badge { padding: .2rem .7rem; border-radius: 999px; background: #e8edeb; font-size: .8rem; font-weight: 600; }
+.charger-badge.good { background: #d6f0df; color: #0f5c35; }
+.charger-badge.bad { background: #f8d9d6; color: #9a2418; }
+.charger-detail-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem 1rem; margin: 0; }
+.charger-detail-list dt { font-size: .75rem; color: var(--muted, #5b6b66); }
+.charger-detail-list dd { margin: 0; font-weight: 600; }
+.charger-connectors { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.charger-connectors li { display: grid; grid-template-columns: 1.4fr 1fr 1.4fr; gap: .5rem; padding: .5rem .75rem; border: 1px solid #d5dfda; border-radius: 6px; font-size: .9rem; }
+.charger-detail-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
+.charger-detail-actions .btn { flex: 1 1 10rem; text-align: center; text-decoration: none; background: #c9ee67; color: #143638; border-radius: 6px; }
 .charger-refresh-actions { position: sticky; top: -1.5rem; z-index: 1; margin: 0 -1.5rem 1rem; padding: 0.75rem 1.5rem; background: var(--surface, #fff); }
