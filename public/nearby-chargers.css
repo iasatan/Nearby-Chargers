@@ -88,3 +88,7 @@ body { font-family: "DM Sans", sans-serif; background: #f2f5f2; }
     .chargers-page .section-head { align-items: flex-start; }
     .charger-filters .checkbox { grid-column: 1 / -1; }
 }
+.charger-change-link { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
+#charger-detail-body dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin: 0 0 1rem; }
+#charger-detail-body dt { font-weight: 600; }
+#charger-detail-body dd { margin: 0; overflow-wrap: anywhere; }
