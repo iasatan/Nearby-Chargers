@@ -92,3 +92,5 @@ body { font-family: "DM Sans", sans-serif; background: #f2f5f2; }
 #charger-detail-body dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin: 0 0 1rem; }
 #charger-detail-body dt { font-weight: 600; }
 #charger-detail-body dd { margin: 0; overflow-wrap: anywhere; }
+
+.charger-refresh-actions { position: sticky; top: -1.5rem; z-index: 1; margin: 0 -1.5rem 1rem; padding: 0.75rem 1.5rem; background: var(--surface, #fff); }
