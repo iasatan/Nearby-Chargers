@@ -23,7 +23,7 @@ A Worker a `public` könyvtárat szolgálja ki és kizárólag a két katalógus
 
 ## Telepítés GitHub Pages-re
 
-A GitHub Actions a `public` könyvtárat publikálja. A repository **Settings > Pages > Build and deployment > Source** beállításánál válaszd a **GitHub Actions** lehetőséget. A statikus Pages oldalhoz a katalógus API-ját továbbra is egy Cloudflare Worker szolgálja ki: a Worker telepítése után állítsd be annak originjét a `public/app-config.js` fájl `CATALOG_API_ORIGIN` értékeként, például `https://nearby-chargers.<fiók>.workers.dev`, majd pushold a módosítást. Az érték csak origin legyen, útvonal nélkül.
+A GitHub Actions a `public` könyvtár tartalmát publikálja a Pages webhely gyökerébe. A repository **Settings > Pages > Build and deployment > Source** beállításánál válaszd a **GitHub Actions** lehetőséget. A katalógus kérései a projekt saját Cloudflare Workeréhez (`https://nearby-chargers.satanadam.workers.dev`) mennek; a Worker az OTPR katalógushoz továbbítja őket.
 
 A Pages oldal URL-je a repository **Settings > Pages** részében jelenik meg.
 

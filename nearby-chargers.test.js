@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const chargers = require("./public/nearby-chargers-core.js");
 
-function page(geolocation, fetch) {
+function page(geolocation, fetch, loadAppConfig = false) {
     const elements = new Map();
     const document = {
         getElementById(id) {
@@ -14,7 +14,9 @@ function page(geolocation, fetch) {
         addEventListener() {}
     };
     const context = vm.createContext({ document, navigator: { geolocation }, localStorage: {}, NearbyChargers: chargers,
+        window: { location: { origin: "https://iasatan.github.io" } },
         fetch, AbortSignal, Intl, URL, setTimeout, clearTimeout, t: key => key, getLocale: () => "hu-HU" });
+    if (loadAppConfig) vm.runInContext(fs.readFileSync(require.resolve("./public/app-config.js"), "utf8"), context);
     vm.runInContext(fs.readFileSync(require.resolve("./public/nearby-chargers.js"), "utf8"), context);
     return { context, elements };
 }
@@ -40,6 +42,16 @@ test("catalogue search applies radius and leaves driving distance unrestricted b
     const selected = chargers.candidates(catalog, origin, null, 5, 5, 0).map(charger => ({ ...charger, budgetKm: Infinity }));
     assert.deepEqual(selected.map(charger => charger.id), [1]);
     assert.equal(chargers.rankReachable(selected, [8]).length, 1);
+});
+
+test("catalogue requests use this project's Worker origin", async () => {
+    const requests = [];
+    const { context } = page(null, async url => {
+        requests.push(String(url));
+        return { ok: true, json: async () => ({}) };
+    }, true);
+    await context.chargerPublicData("map-catalog/delta");
+    assert.deepEqual(requests, ["https://nearby-chargers.satanadam.workers.dev/chargers/map-catalog/delta"]);
 });
 
 test("worker proxies only catalogue paths and serves assets", async () => {

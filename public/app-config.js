@@ -1,4 +1,4 @@
-const CATALOG_API_ORIGIN = "";
+const CATALOG_API_ORIGIN = "https://nearby-chargers.satanadam.workers.dev";
 
 const messages = {
     loading: "Betöltés…",
