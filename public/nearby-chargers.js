@@ -157,57 +157,65 @@ function showChargerDetails(charger, catalog) {
     chargerElements["charger-detail-title"].textContent = charger.name;
     const body = chargerElements["charger-detail-body"];
     body.replaceChildren();
+    const element = (tag, className, text) => {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+    };
+    const badges = element("div", "charger-badges");
+    const broken = charger.status === "broken" || charger.openNow === false;
+    badges.append(
+        element("span", `charger-badge ${broken ? "bad" : charger.openNow === true ? "good" : ""}`,
+            charger.status === "broken" ? t("chargers_detail_broken") :
+                charger.openNow === true ? t("chargers_open") : charger.openNow === false ? t("chargers_detail_closed") : t("chargers_unknown")),
+        element("span", `charger-badge ${charger.acceptsBankCard ? "good" : ""}`, t(charger.acceptsBankCard ? "chargers_card_yes" : "chargers_card_no")));
+    body.append(badges);
     const rows = [
-        ["chargers_detail_id", charger.id],
         ["chargers_detail_operator", charger.operatorName],
         ["chargers_detail_county", charger.county],
         ["chargers_detail_position", `${charger.lat}, ${charger.lng}`],
-        ["chargers_detail_status", charger.status === "broken" ? t("chargers_detail_broken") :
-            charger.openNow === true ? t("chargers_open") : charger.openNow === false ? t("chargers_detail_closed") : t("chargers_unknown")],
         ["chargers_energy_price", typeof charger.pricePerKwh === "number" ? `${money(charger.pricePerKwh)}/kWh` : null],
-        ["chargers_detail_card", t(charger.acceptsBankCard ? "chargers_card_yes" : "chargers_card_no")],
         ["chargers_start_fee", charger.extraFees?.startFee], ["chargers_card_hold", charger.extraFees?.startBlock],
-        ["chargers_idle_fee", charger.extraFees?.idle], ["chargers_parking_fee", charger.extraFees?.parking]
+        ["chargers_idle_fee", charger.extraFees?.idle], ["chargers_parking_fee", charger.extraFees?.parking],
+        ["chargers_detail_id", charger.id]
     ];
-    const list = document.createElement("dl");
+    const list = element("dl", "charger-detail-list");
     for (const [key, value] of rows) {
-        if (value === null || value === undefined || value === "") continue;
-        const term = document.createElement("dt");
-        term.textContent = t(key);
-        const description = document.createElement("dd");
-        description.textContent = typeof value === "number" && key !== "chargers_detail_id" ? money(value) : String(value);
-        list.append(term, description);
+        if (value === null || value === undefined || value === "" || (typeof value === "number" && !Number.isFinite(value))) continue;
+        const group = element("div");
+        group.append(element("dt", "", t(key)),
+            element("dd", "", typeof value === "number" && key !== "chargers_detail_id" ? money(value) : String(value)));
+        list.append(group);
     }
     body.append(list);
     if (charger.connectors?.length) {
-        const heading = document.createElement("h3");
-        heading.textContent = t("chargers_detail_connectors");
-        const items = document.createElement("ul");
+        body.append(element("h3", "", t("chargers_detail_connectors")));
+        const items = element("ul", "charger-connectors");
         for (const connector of charger.connectors) {
-            const item = document.createElement("li");
-            item.textContent = [connector.type === "Unknown" ? t("chargers_unknown") : connector.type,
-                connector.powerKw ? `${formatNumber(connector.powerKw)} kW` : null,
-                typeof connector.pricePerKwh === "number" ? `${money(connector.pricePerKwh)}/kWh` : t("chargers_price_unknown")]
-                .filter(Boolean).join(" \u00b7 ");
+            const item = element("li");
+            item.append(
+                element("strong", "", connector.type === "Unknown" ? t("chargers_unknown") : connector.type || t("chargers_unknown")),
+                element("span", "", connector.powerKw ? `${formatNumber(connector.powerKw)} kW` : "\u2013"),
+                element("span", "", typeof connector.pricePerKwh === "number" ? `${money(connector.pricePerKwh)}/kWh` : t("chargers_price_unknown")));
             items.append(item);
         }
-        body.append(heading, items);
+        body.append(items);
     }
-    const links = document.createElement("div");
-    links.className = "link-row";
+    const links = element("div", "charger-detail-actions");
     for (const [key, href] of [
         ["chargers_detail_map", `https://www.google.com/maps/search/?api=1&query=${charger.lat},${charger.lng}`],
         ["chargers_detail_map_apple", `https://maps.apple.com/?ll=${charger.lat},${charger.lng}&q=${encodeURIComponent(charger.name)}`],
         ["chargers_details", `https://elmob.hu/otpr?charger=${encodeURIComponent(charger.id)}`]
     ]) {
-        const link = document.createElement("a");
+        const link = element("a", "btn", t(key));
         link.href = href;
-        link.textContent = t(key);
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         links.append(link);
     }
     body.append(links);
+    body.scrollTop = 0;
     dialog.showModal();
 }
 
