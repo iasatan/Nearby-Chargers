@@ -2,7 +2,7 @@ const chargerElements = Object.fromEntries([
     "refresh-location", "refresh-catalog", "charger-location-status", "charger-catalog-status", "charger-warning",
     "charger-filters", "charger-address", "charger-radius", "charger-connector", "charger-card-only", "find-chargers",
     "charger-map", "charger-search-status", "charger-list", "charger-results-heading",
-    "charger-refresh-dialog", "charger-refresh-form", "charger-refresh-cancel", "charger-types", "charger-counties", "charger-changes"
+    "charger-refresh-dialog", "charger-refresh-form", "charger-refresh-cancel", "charger-types", "charger-counties", "charger-changes", "charger-detail-dialog", "charger-detail-title", "charger-detail-body", "charger-detail-close"
 ].map(id => [id, document.getElementById(id)]));
 let chargerCatalog = null;
 let chargerCatalogPreferences = null;
@@ -151,6 +151,66 @@ async function setChargerCatalog(catalog, fetchedAt, source, persist = true, set
     return saved;
 }
 
+function showChargerDetails(charger, catalog) {
+    const money = value => new Intl.NumberFormat(getLocale(), { style: "currency", currency: catalog.currency, maximumFractionDigits: 2 }).format(value);
+    const dialog = chargerElements["charger-detail-dialog"];
+    chargerElements["charger-detail-title"].textContent = charger.name;
+    const body = chargerElements["charger-detail-body"];
+    body.replaceChildren();
+    const rows = [
+        ["chargers_detail_id", charger.id],
+        ["chargers_detail_operator", charger.operatorName],
+        ["chargers_detail_county", charger.county],
+        ["chargers_detail_position", `${charger.lat}, ${charger.lng}`],
+        ["chargers_detail_status", charger.status === "broken" ? t("chargers_detail_broken") :
+            charger.openNow === true ? t("chargers_open") : charger.openNow === false ? t("chargers_detail_closed") : t("chargers_unknown")],
+        ["chargers_energy_price", typeof charger.pricePerKwh === "number" ? `${money(charger.pricePerKwh)}/kWh` : null],
+        ["chargers_detail_card", t(charger.acceptsBankCard ? "chargers_card_yes" : "chargers_card_no")],
+        ["chargers_start_fee", charger.extraFees?.startFee], ["chargers_card_hold", charger.extraFees?.startBlock],
+        ["chargers_idle_fee", charger.extraFees?.idle], ["chargers_parking_fee", charger.extraFees?.parking]
+    ];
+    const list = document.createElement("dl");
+    for (const [key, value] of rows) {
+        if (value === null || value === undefined || value === "") continue;
+        const term = document.createElement("dt");
+        term.textContent = t(key);
+        const description = document.createElement("dd");
+        description.textContent = typeof value === "number" && key !== "chargers_detail_id" ? money(value) : String(value);
+        list.append(term, description);
+    }
+    body.append(list);
+    if (charger.connectors?.length) {
+        const heading = document.createElement("h3");
+        heading.textContent = t("chargers_detail_connectors");
+        const items = document.createElement("ul");
+        for (const connector of charger.connectors) {
+            const item = document.createElement("li");
+            item.textContent = [connector.type === "Unknown" ? t("chargers_unknown") : connector.type,
+                connector.powerKw ? `${formatNumber(connector.powerKw)} kW` : null,
+                typeof connector.pricePerKwh === "number" ? `${money(connector.pricePerKwh)}/kWh` : t("chargers_price_unknown")]
+                .filter(Boolean).join(" \u00b7 ");
+            items.append(item);
+        }
+        body.append(heading, items);
+    }
+    const links = document.createElement("div");
+    links.className = "link-row";
+    for (const [key, href] of [
+        ["chargers_detail_map", `https://www.google.com/maps/search/?api=1&query=${charger.lat},${charger.lng}`],
+        ["chargers_detail_map_apple", `https://maps.apple.com/?ll=${charger.lat},${charger.lng}&q=${encodeURIComponent(charger.name)}`],
+        ["chargers_details", `https://elmob.hu/otpr?charger=${encodeURIComponent(charger.id)}`]
+    ]) {
+        const link = document.createElement("a");
+        link.href = href;
+        link.textContent = t(key);
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        links.append(link);
+    }
+    body.append(links);
+    dialog.showModal();
+}
+
 function renderChargerChanges(previous, current, comparable) {
     const container = chargerElements["charger-changes"];
     container.replaceChildren();
@@ -178,7 +238,12 @@ function renderChargerChanges(previous, current, comparable) {
             const list = document.createElement("ul");
             for (const item of items) {
                 const entry = document.createElement("li");
-                entry.textContent = describe(item);
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "charger-change-link";
+                button.textContent = describe(item);
+                button.addEventListener("click", () => showChargerDetails(item.charger || item, current));
+                entry.append(button);
                 list.append(entry);
             }
             details.append(list);
@@ -500,6 +565,7 @@ chargerElements["refresh-location"].addEventListener("click", () => {
 });
 chargerElements["refresh-catalog"].addEventListener("click", openChargerRefreshDialog);
 chargerElements["charger-refresh-cancel"].addEventListener("click", () => chargerElements["charger-refresh-dialog"].close());
+chargerElements["charger-detail-close"].addEventListener("click", () => chargerElements["charger-detail-dialog"].close());
 chargerElements["charger-refresh-form"].addEventListener("submit", event => {
     event.preventDefault();
     const selected = id => [...chargerElements[id].querySelectorAll("input:checked")].map(input => input.value);
