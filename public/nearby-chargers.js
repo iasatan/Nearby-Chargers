@@ -234,39 +234,76 @@ function renderChargerChanges(previous, current, comparable) {
     if (!previous) { message("chargers_changes_first"); return; }
     if (!comparable) { message("chargers_changes_selection"); return; }
     const changes = NearbyChargers.compareCatalogs(previous, current);
-    const name = charger => `${charger.name}${charger.county ? " (" + charger.county + ")" : ""} [${charger.id}]`;
+    const name = charger => `${charger.name} [${charger.id}]`;
     const currency = new Intl.NumberFormat(getLocale(), { style: "currency", currency: current.currency, maximumFractionDigits: 2 });
     const formatPrices = prices => prices.map(price => price === null ? t("chargers_price_unknown") : `${currency.format(price)}/kWh`).join(", ");
-    const section = (key, items, describe) => {
+    const pricesComparable = previous.pricingAt && current.pricingAt && previous.currency === current.currency;
+    const groups = [
+        ["chargers_changes_added", changes.added, false],
+        ["chargers_changes_removed", changes.removed, false],
+    ];
+    if (previous.pricingAt && current.pricingAt) {
+        groups.push(["chargers_changes_unavailable", changes.unavailable, false]);
+        if (pricesComparable) groups.push(["chargers_changes_prices", changes.prices, true]);
+    }
+    const noCounty = t("chargers_county_unknown");
+    const counties = new Map();
+    for (const [key, items, isPrice] of groups) {
+        for (const item of items) {
+            const charger = isPrice ? item.charger : item;
+            const county = charger.county || noCounty;
+            if (!counties.has(county)) counties.set(county, new Map());
+            const byType = counties.get(county);
+            if (!byType.has(key)) byType.set(key, new Map());
+            const byCharger = byType.get(key);
+            if (!byCharger.has(charger.id)) byCharger.set(charger.id, { charger, items: [] });
+            byCharger.get(charger.id).items.push(item);
+        }
+    }
+    const describePrice = change =>
+        `${[change.type, change.powerKw == null ? null : change.powerKw + " kW"].filter(Boolean).join(" ") || t("chargers_energy_price")}: ${formatPrices(change.before)} \u2192 ${formatPrices(change.after)}`;
+    const sortedCounties = [...counties.keys()].sort((x, y) =>
+        (x === noCounty) - (y === noCounty) || x.localeCompare(y, getLocale()));
+    if (!sortedCounties.length) message("chargers_changes_none");
+    for (const county of sortedCounties) {
+        const byType = counties.get(county);
+        let total = 0;
+        for (const byCharger of byType.values()) total += byCharger.size;
         const details = document.createElement("details");
         const summary = document.createElement("summary");
-        summary.textContent = t(key, { count: items.length });
+        summary.textContent = `${county} (${total})`;
         details.append(summary);
-        if (items.length) {
+        for (const [key] of groups) {
+            const byCharger = byType.get(key);
+            if (!byCharger) continue;
+            const heading = document.createElement("h3");
+            heading.textContent = t(key, { count: byCharger.size });
+            details.append(heading);
             const list = document.createElement("ul");
-            for (const item of items) {
+            for (const { charger, items } of byCharger.values()) {
                 const entry = document.createElement("li");
                 const button = document.createElement("button");
                 button.type = "button";
                 button.className = "charger-change-link";
-                button.textContent = describe(item);
-                button.addEventListener("click", () => showChargerDetails(item.charger || item, current));
+                button.textContent = name(charger);
+                button.addEventListener("click", () => showChargerDetails(charger, current));
                 entry.append(button);
+                if (key === "chargers_changes_prices") {
+                    const lines = document.createElement("ul");
+                    for (const change of items) {
+                        const line = document.createElement("li");
+                        line.textContent = describePrice(change);
+                        lines.append(line);
+                    }
+                    entry.append(lines);
+                }
                 list.append(entry);
             }
             details.append(list);
         }
         container.append(details);
-    };
-    section("chargers_changes_added", changes.added, name);
-    section("chargers_changes_removed", changes.removed, name);
-    if (previous.pricingAt && current.pricingAt) {
-        section("chargers_changes_unavailable", changes.unavailable, name);
-        if (previous.currency === current.currency) {
-            section("chargers_changes_prices", changes.prices, change =>
-                `${name(change.charger)} - ${[change.type, change.powerKw == null ? null : change.powerKw + " kW"].filter(Boolean).join(" ") || t("chargers_energy_price")}: ${formatPrices(change.before)} -> ${formatPrices(change.after)}`);
-        } else message("chargers_changes_prices_unavailable");
-    } else message("chargers_changes_prices_unavailable");
+    }
+    if (!(previous.pricingAt && current.pricingAt && pricesComparable)) message("chargers_changes_prices_unavailable");
 }
 
 async function loadChargerCatalog(forceRefresh = false, preferences = null) {

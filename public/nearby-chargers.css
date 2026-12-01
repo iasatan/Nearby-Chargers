@@ -23,6 +23,9 @@
 .charger-changes p { margin: .4rem 0; }
 .charger-changes details { margin: .5rem 0; }
 .charger-changes summary { cursor: pointer; font-weight: 600; }
+.charger-changes h3 { margin: .6rem 0 .2rem; font-size: .9rem; }
+.charger-changes details details { margin-left: 1rem; }
+.charger-changes ul ul { margin: .2rem 0; padding-left: 1.25rem; list-style: circle; font-size: .9em; }
 .charger-changes ul { margin: .4rem 0; padding-left: 1.5rem; }
 .charger-filter-section { margin: 1.5rem 0 1rem; border-top: 1px solid #cdd6d2; border-bottom: 1px solid #cdd6d2; }
 .charger-filter-section > summary { padding: 1rem 0; cursor: pointer; font-weight: 600; color: var(--emerald); }

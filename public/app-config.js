@@ -7,6 +7,8 @@ const messages = {
     chargers_changes_title: "Változások az előző frissítés óta",
     chargers_changes_first: "Nincs korábbi katalógus az összehasonlításhoz.",
     chargers_changes_selection: "Az összehasonlítás nem érhető el, mert megváltozott a töltők kiválasztása.",
+    chargers_changes_none: "Nincs változás.",
+    chargers_county_unknown: "Ismeretlen vármegye",
     chargers_changes_added: "Új töltők: {count}",
     chargers_changes_removed: "Kikerült a katalógusból: {count}",
     chargers_changes_unavailable: "Most zárva vagy hibás: {count}",
