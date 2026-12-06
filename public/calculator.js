@@ -1,4 +1,4 @@
-const calcIds = ["price", "minutes", "power", "fee", "parking"];
+const calcIds = ["price", "minutes", "power", "fee", "parking", "free"];
 const calcInputs = Object.fromEntries(calcIds.map(id => [id, document.getElementById(`calc-${id}`)]));
 const calcResult = document.getElementById("calc-result");
 const calcFormat = (value, digits = 0) => `${new Intl.NumberFormat("hu-HU", { maximumFractionDigits: digits }).format(value)}`;
@@ -16,7 +16,7 @@ function calcUpdate() {
     const hours = minutes / 60;
     const energy = power * hours;
     const energyCost = price * energy;
-    const parkingCost = parking * hours;
+    const parkingCost = parking * Math.max(0, hours - (calcRead("free") ?? 0));
     const total = energyCost + fee + parkingCost;
     for (const [label, value] of [
         ["Bruttó kWh ár", `${calcFormat(total / energy, 1)} Ft/kWh`],
@@ -44,3 +44,10 @@ for (const id of ["price", "power", "fee", "parking"]) {
 if (calcParams.get("name")) document.getElementById("calc-charger").textContent = `Töltő: ${calcParams.get("name")}`;
 document.getElementById("calc-form").addEventListener("input", calcUpdate);
 calcUpdate();
+
+document.getElementById("calc-back").addEventListener("click", event => {
+    if (document.referrer.startsWith(location.origin) && history.length > 1) {
+        event.preventDefault();
+        history.back();
+    }
+});

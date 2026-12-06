@@ -13,7 +13,7 @@
 <body>
 <header class="topbar"><a class="brand" href="./"><span class="brand-symbol" aria-hidden="true">&#9889;</span><span>Közeli töltők</span></a><a class="header-label" href="./">TÖLTŐKERESŐ</a></header>
 <main class="page chargers-page">
-    <div class="section-head"><div><p class="eyebrow">ÁRKALKULÁTOR</p><h1>Bruttó kWh ár</h1></div></div>
+    <div class="section-head"><div><a id="calc-back" class="link-btn" href="./">&larr; Vissza</a><p class="eyebrow">ÁRKALKULÁTOR</p><h1>Bruttó kWh ár</h1></div></div>
     <p id="calc-charger" class="note"></p>
     <form id="calc-form" class="charger-filters">
         <div class="field"><label for="calc-price">kWh ár (Ft/kWh)</label><input id="calc-price" type="number" min="0" step="any" inputmode="decimal" required /></div>
@@ -21,11 +21,12 @@
         <div class="field"><label for="calc-power">Átlagos töltési teljesítmény (kW)</label><input id="calc-power" type="number" min="0.1" step="any" inputmode="decimal" required /></div>
         <div class="field"><label for="calc-fee">Kényelmi díj (Ft)</label><input id="calc-fee" type="number" min="0" step="any" inputmode="decimal" value="0" /></div>
         <div class="field"><label for="calc-parking">Parkolási díj (Ft/óra)</label><input id="calc-parking" type="number" min="0" step="any" inputmode="decimal" value="0" /></div>
+        <div class="field"><label for="calc-free">Ingyenes parkolás (óra)</label><input id="calc-free" type="number" min="0" step="any" inputmode="decimal" value="0" /></div>
     </form>
     <section class="charger-results" aria-live="polite">
         <h2>Eredmény</h2>
         <dl class="charger-detail-list" id="calc-result"></dl>
-        <p class="hint">A parkolási díj a töltési idő alapján óradíjként számolódik. A töltött energia a teljesítmény és az idő szorzata; a valós érték eltérhet.</p>
+        <p class="hint">A parkolási díj a töltési idő alapján óradíjként számolódik, az ingyenes órák levonása után. A töltött energia a teljesítmény és az idő szorzata; a valós érték eltérhet.</p>
     </section>
 </main>
 <script src="calculator.js"></script>
