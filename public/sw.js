@@ -1,5 +1,5 @@
-const CACHE = "nearby-chargers-shell-v2";
-const SHELL = ["./", "index.html", "styles.css", "nearby-chargers.css", "app-config.js", "nearby-chargers-core.js",
+const CACHE = "nearby-chargers-shell-v3";
+const SHELL = ["./", "index.html", "calculator.html", "calculator.js", "styles.css", "nearby-chargers.css", "app-config.js", "nearby-chargers-core.js",
     "nearby-chargers.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", event => {

@@ -16,6 +16,15 @@ let chargerMapMarkers = null;
 let chargerMapPositions = [];
 let chargerStorage = null;
 try { chargerStorage = localStorage; } catch {}
+function calculatorUrl(charger) {
+    const params = new URLSearchParams({ name: charger.name });
+    const powers = (charger.connectors || []).map(connector => connector.powerKw).filter(power => typeof power === "number" && power > 0);
+    for (const [key, value] of [["price", charger.pricePerKwh], ["fee", charger.extraFees?.startFee],
+        ["parking", charger.extraFees?.parking], ["power", powers.length ? Math.max(...powers) : null]]) {
+        if (typeof value === "number" && Number.isFinite(value) && value >= 0) params.set(key, String(value));
+    }
+    return `calculator.html?${params}`;
+}
 const CHARGER_RADIUS_KEY = "nearby-chargers-radius-km";
 
 function restoreChargerRadius() {
@@ -204,14 +213,17 @@ function showChargerDetails(charger, catalog) {
     }
     const links = element("div", "charger-detail-actions");
     for (const [key, href] of [
+        ["chargers_calculator", calculatorUrl(charger)],
         ["chargers_detail_map", `https://www.google.com/maps/search/?api=1&query=${charger.lat},${charger.lng}`],
         ["chargers_detail_map_apple", `https://maps.apple.com/?ll=${charger.lat},${charger.lng}&q=${encodeURIComponent(charger.name)}`],
         ["chargers_details", `https://elmob.hu/otpr?charger=${encodeURIComponent(charger.id)}`]
     ]) {
         const link = element("a", "btn", t(key));
         link.href = href;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
+        if (key !== "chargers_calculator") {
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+        }
         links.append(link);
     }
     body.append(links);
@@ -531,7 +543,10 @@ function renderChargerResults(chargers) {
         details.textContent = t("chargers_details");
         details.target = "_blank";
         details.rel = "noopener noreferrer";
-        links.append(directions, appleDirections, details);
+        const calculator = document.createElement("a");
+        calculator.href = calculatorUrl(charger);
+        calculator.textContent = t("chargers_calculator");
+        links.append(calculator, directions, appleDirections, details);
         article.append(identity, metrics, fees, links);
         list.append(article);
     }
