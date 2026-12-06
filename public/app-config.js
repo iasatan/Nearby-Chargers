@@ -44,6 +44,7 @@ const messages = {
     chargers_card_no: "Bankkártyás fizetés nem igazolt",
     chargers_driving: "Közúti távolság",
     chargers_energy_price: "Energiaár ettől",
+    chargers_calculator: "Árkalkulátor",
     chargers_price_unknown: "Ismeretlen",
     chargers_availability: "Nyitvatartás (pillanatfelvétel)",
     chargers_open: "Nyitva",
